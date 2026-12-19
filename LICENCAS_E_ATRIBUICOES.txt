@@ -1,0 +1,27 @@
+KINESIS AIM · LICENÇAS E ATRIBUIÇÕES DE RECURSOS
+
+Este projeto inclui apenas código original e recursos abertos/redistribuíveis listados abaixo (sem inclusão de arquivos proprietários de terceiros):
+
+1. Código-fonte, Shaders HLSL, Arquitetura das Arenas, Ícone e Retículas
+   - Autor: Kinesis Aim (código e geometria procedural)
+   - Modelo 3D humanoide (Relay.fbx): fornecido pelo proprietário do projeto.
+
+2. Texturas PBR de Superfícies (Concrete034, Metal032)
+   - Fonte: ambientCG (https://ambientcg.com/)
+   - Licença: CC0 1.0 Universal (Domínio Público)
+
+3. Texturas de Malha Tática / Prototipagem (KenneyDarkGrid, KenneyDarkPanel)
+   - Fonte: Kenney Prototype Textures (via Calinou/kenney-prototype-textures)
+   - Licença: CC0 1.0 Universal (Domínio Público)
+
+4. Efeitos Sonoros de Interface e Passos Espacializados
+   - Fontes: Kenney Interface Sounds & Kenney Impact Sounds (CC0 1.0 Universal)
+   - Clipes sintéticos de impacto/tick (headShot01, headShot02, bodyShot01, blip 1): gerados proceduralmente pelo projeto (sem restrições).
+
+5. Tipografia (Rajdhani, Barlow)
+   - Fonte: Google Fonts (https://github.com/google/fonts)
+   - Licença: SIL Open Font License (OFL) Version 1.1
+
+6. Ícones de Interface (Lucide Icons)
+   - Fonte: Lucide (https://lucide.dev/)
+   - Licença: MIT License

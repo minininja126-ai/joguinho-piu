@@ -1,0 +1,17 @@
+﻿# Unity / project exclusions
+Library/
+Temp/
+Obj/
+Logs/
+logs/
+Build/
+UserData/
+*.bak
+*.exe
+*.dll
+*.pdb
+*.zip
+*.csproj
+*.sln
+.vs/
+.idea/

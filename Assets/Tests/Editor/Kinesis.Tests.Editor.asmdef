@@ -1,0 +1,12 @@
+{
+    "name": "Kinesis.Tests.Editor",
+    "references": [
+        "Kinesis.Core"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}
