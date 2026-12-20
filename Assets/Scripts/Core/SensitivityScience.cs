@@ -967,11 +967,16 @@ namespace Kinesis.Core
 
         private readonly List<DpiSweepResult> _sweeps = new List<DpiSweepResult>(8);
 
-        public void ResetAll()
+        public void CancelSweep()
         {
             IsRecording = false;
             LiveSumDx = 0;
             LiveSumDy = 0;
+        }
+
+        public void ResetAll()
+        {
+            CancelSweep();
             _sweeps.Clear();
         }
 

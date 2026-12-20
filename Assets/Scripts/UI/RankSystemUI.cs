@@ -101,7 +101,7 @@ namespace Kinesis.UI
             if (Math.Abs(r.adsScale - settings.adsSensScale) >= 0.001f) return false;
 
             // Sanidade numérica
-            if (r.timestampTicks <= 0) return false;
+            if (r.timestampTicks <= 0 || r.timestampTicks > DateTime.MaxValue.Ticks) return false;
             if (float.IsNaN(r.accuracy) || float.IsInfinity(r.accuracy)) return false;
             if (r.accuracy < 0f || r.accuracy > 1.0001f) return false;
             if (float.IsNaN(r.value) || float.IsInfinity(r.value) || r.value <= 0f) return false;
@@ -298,7 +298,7 @@ namespace Kinesis.UI
             Menu.Paint(Menu.Box(card, "Divider", new Rect(48, 696, 1264, 1)), M.Divider);
             Menu.Label(card, new Rect(48, 716, 1264, 68),
                 "Critério de constância: usa exclusivamente registros válidos de retentionProbes com dificuldade fixa, mesma sensibilidade, FOV, ADS e foco.\n"
-                + "Exclui automaticamente estudo individual, sessões variadas, erros de habilidade e trocas velocidade×precisão.",
+                + "Exclui estudo individual, erros de habilidade, trocas velocidade×precisão e medições após variação de sensibilidade na sessão.",
                 M.Type.Note, M.Quiet, TextAnchor.MiddleLeft);
 
             _rankDrawer.SetActive(false);

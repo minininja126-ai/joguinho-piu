@@ -285,6 +285,33 @@ namespace Kinesis.Tests
             Assert.Greater(summary.capturedFlicks[0].xs.Count, 5);
         }
 
+        [TestCase(0.98f, 0.75f, 0.10f, 0.10f, 0.98f, 0.77f, 0.20f, 0.192f, TestName = "MicroHead_SizeAtCeiling_AdvancesEntropy")]
+        [TestCase(0.98f, 0.98f, 0.10f, 0.10f, 0.98f, 0.98f, 0.20f, 0.20f, TestName = "MicroHead_AllAtCeiling_PreservesSigmas")]
+        [TestCase(0.75f, 0.75f, 0.10f, 0.10f, 0.78375f, 0.75f, 0.192f, 0.20f, TestName = "MicroHead_Unsaturated_AdvancesSize")]
+        [TestCase(0.05f, 0.75f, -0.10f, 0.35f, 0.05f, 0.75f, 0.194f, 0.20f, TestName = "MicroHead_SizeAtFloor_KeepsReductionDiagnosis")]
+        [TestCase(0.98f, 0.75f, 0.02f, 0.10f, 0.98f, 0.75f, 0.20f, 0.20f, TestName = "MicroHead_DeadZone_PreservesVector")]
+        public void MicroHeadAdjustment(float size, float other, float error, float overshoot,
+            float expectedSize, float expectedEntropy, float expectedSizeSigma, float expectedEntropySigma)
+        {
+            const SkillId id = SkillId.VAL_MICRO_HEAD;
+            var current = new DifficultyVector {
+                sizeDiff = size, speedDiff = other, entropyDiff = other,
+                sizeSigma = 0.20f, speedSigma = 0.20f, entropySigma = 0.20f
+            };
+            var metrics = new KinematicSummary {
+                validFlicks = 10, overshootRate = overshoot, undershootRate = 0.10f, reactionCount = 0
+            };
+            var next = AdaptiveCoach.ComputeMultidimensionalAdjustment(
+                id, current, metrics, SkillCatalog.GetMeta(id).TargetSuccessRate + error);
+
+            Assert.AreEqual(expectedSize, next.sizeDiff, 1e-6f);
+            Assert.AreEqual(other, next.speedDiff, 1e-6f);
+            Assert.AreEqual(expectedEntropy, next.entropyDiff, 1e-6f);
+            Assert.AreEqual(expectedSizeSigma, next.sizeSigma, 1e-6f);
+            Assert.AreEqual(0.20f, next.speedSigma, 1e-6f);
+            Assert.AreEqual(expectedEntropySigma, next.entropySigma, 1e-6f);
+        }
+
         [Test]
         public void AdaptiveCoach_MultidimensionalAdjustment_TargetsCorrectAxis()
         {

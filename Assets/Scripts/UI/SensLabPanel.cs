@@ -15,6 +15,7 @@ namespace Kinesis.UI
         public event Action OnContinueBlindRoundClicked;
         public event Action<float> OnApplyLabSensitivityClicked;
         public event Action<float> OnDpiSweepToggled;
+        public event Action OnSensLabClosed, OnDpiTabOpened;
         public event Action OnDpiResetClicked;
         public event Action<float> OnApplyCalibratedDpiClicked;
 
@@ -88,7 +89,7 @@ namespace Kinesis.UI
             var close = LabButton(page, "CloseSensLab", new Rect(1360, 4, 240, 64), "Fechar");
             close.onClick.AddListener(() =>
             {
-                OnDpiResetClicked?.Invoke();
+                OnSensLabClosed?.Invoke();
                 _sensLabOverlay.SetActive(false);
             });
 
@@ -257,6 +258,7 @@ namespace Kinesis.UI
 
         private void SelectSensLabTab(int idx)
         {
+            if (idx == 2) OnDpiTabOpened?.Invoke();
             for (int i = 0; i < 3; i++)
             {
                 _labTabPages[i].SetActive(i == idx);
@@ -396,7 +398,7 @@ namespace Kinesis.UI
             {
                 if (lastSweep != null) _dpiSweepFeedbackText.text = lastSweep.messagePt;
                 else if (cal.IsRecording) _dpiSweepFeedbackText.text = "Deslize o mouse horizontalmente ao longo da régua e aperte ESPAÇO ao chegar no fim.";
-                else if (cal.Sweeps.Count == 0) _dpiSweepFeedbackText.text = "Pronto para iniciar a medição.";
+                else _dpiSweepFeedbackText.text = "Pronto para iniciar a medição.";
             }
         }
 

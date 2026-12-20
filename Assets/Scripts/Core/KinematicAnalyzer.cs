@@ -124,7 +124,10 @@ namespace Kinesis.Core
 
         public void RecordProjectileShot(float time, bool hit, float leadErrorDeg, float predictedRadiusDeg = 0)
         {
-            _shots.Add(new ShotEvent
+            // Impacts and timeouts can arrive out of order. Keep launch times sorted for recovery.
+            int index = _shots.Count;
+            while (index > 0 && _shots[index - 1].time > time) index--;
+            _shots.Insert(index, new ShotEvent
             {
                 time = time,
                 hit = hit,
@@ -190,7 +193,10 @@ namespace Kinesis.Core
 
         public KinematicSummary AnalyzeSince(float minTimeSec) => AnalyzeSince(minTimeSec,false);
 
-        private KinematicSummary AnalyzeSince(float minTimeSec, bool recoveryOnly)
+        public KinematicSummary AnalyzeProjectileWindow(float from, float until) =>
+            AnalyzeSince(from, false, until);
+
+        private KinematicSummary AnalyzeSince(float minTimeSec, bool recoveryOnly, float shotEnd = float.PositiveInfinity)
         {
             int sampleStart = _samples.Count > 0 && minTimeSec > 0.001f ? LowerBoundSample(minTimeSec) : 0;
             int sampleLen = _samples.Count - sampleStart;
@@ -218,6 +224,7 @@ namespace Kinesis.Core
 
             for (int i = 0; i < _shots.Count; i++)
             {
+                if (_shots[i].time >= shotEnd) break;
                 if (_shots[i].time < minTimeSec) continue;
                 var shot = _shots[i];
                 if (shot.timeout) { summary.timeouts++; continue; }

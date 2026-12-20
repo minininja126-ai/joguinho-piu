@@ -436,6 +436,17 @@ namespace Kinesis.Core
                     }
                 }
 
+                const float ceiling = 0.98f - 1e-4f;
+                bool sizeCapped = next.sizeDiff >= ceiling;
+                bool speedCapped = next.speedDiff >= ceiling;
+                bool entropyCapped = next.entropyDiff >= ceiling;
+                if (sizeCapped && speedCapped && entropyCapped)
+                    return next;
+
+                if (sizeCapped) sizeScore = float.NegativeInfinity;
+                if (speedCapped) speedScore = float.NegativeInfinity;
+                if (entropyCapped) entropyScore = float.NegativeInfinity;
+
                 if (sizeScore >= speedScore && sizeScore >= entropyScore)
                 {
                     float s = Clamp(Math.Min(mag * wSize, Math.Max(0.020f, next.sizeSigma * 0.30f)), 0.020f, 0.070f);

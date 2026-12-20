@@ -8,8 +8,10 @@ namespace Kinesis.Gameplay
         private Vector3 _velocity;
         private float _gravity;
         private float _lifeLeft = 2.2f;
-        private float _leadErrorDeg;
-        private Action<ProjectileShot, bool, bool, TargetBot, float> _onResolved;
+        public float FiredAt { get; private set; }
+        public float LeadErrorDeg { get; private set; }
+        public float PredictedRadiusDeg { get; private set; }
+        private Action<ProjectileShot, bool, bool, TargetBot> _onResolved;
         private bool _resolved;
         private bool _pooled;
         private Renderer _visRenderer;
@@ -19,9 +21,9 @@ namespace Kinesis.Gameplay
             Vector3 direction,
             float speed,
             float gravity,
-            float leadErrorDeg,
+            float firedAt, float leadErrorDeg, float predictedRadiusDeg,
             Material mat,
-            Action<ProjectileShot, bool, bool, TargetBot, float> onResolved,
+            Action<ProjectileShot, bool, bool, TargetBot> onResolved,
             bool pooled = false)
         {
             _pooled = pooled;
@@ -30,7 +32,9 @@ namespace Kinesis.Gameplay
             transform.position = origin;
             _velocity = direction.normalized * Mathf.Max(15f, speed);
             _gravity = Mathf.Max(0f, gravity);
-            _leadErrorDeg = leadErrorDeg;
+            FiredAt = firedAt;
+            LeadErrorDeg = leadErrorDeg;
+            PredictedRadiusDeg = predictedRadiusDeg;
             _onResolved = onResolved;
 
             if (_visRenderer == null)
@@ -97,7 +101,7 @@ namespace Kinesis.Gameplay
             _resolved = true;
             var cb = _onResolved;
             _onResolved = null;
-            cb?.Invoke(this, hit, isHead, bot, _leadErrorDeg);
+            cb?.Invoke(this, hit, isHead, bot);
             if (_pooled)
                 gameObject.SetActive(false);
             else

@@ -156,6 +156,9 @@ namespace Kinesis
             _ui.OnContinueBlindRoundClicked += ContinueBlindFinderRound;
             _ui.OnApplyLabSensitivityClicked += HandleApplyLabSensitivity;
             _ui.OnDpiSweepToggled += HandleDpiSweepToggled;
+            _ui.OnSensLabClosed += _dpiCalibrator.CancelSweep;
+            _ui.OnDpiTabOpened += () => _ui.UpdateDpiCalibratorStatus(_dpiCalibrator, null,
+                _rawInput != null && _rawInput.IsRawInputActive);
             _ui.OnDpiResetClicked += HandleDpiReset;
             _ui.OnApplyCalibratedDpiClicked += HandleApplyCalibratedDpi;
             if (_diagnostics) StartCoroutine(VerifyPlayer());

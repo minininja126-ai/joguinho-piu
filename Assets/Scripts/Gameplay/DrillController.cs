@@ -69,6 +69,7 @@ namespace Kinesis.Gameplay
         private float _staircaseTimer;
         private RecoveryDifficulty _recoveryDifficulty;
         private bool _pausedDuringPractice;
+        private float _projectileWindowStart;
         private float _windowStart, _visibleAt, _nextOcclusion, _returnAt, _distance, _stoppedAt, _lockUntil;
         private float _onTime, _visibleTime, _lastYaw, _lastTravel, _startingSens;
         private bool _hidden, _trialOpen, _waiting, _moving, _hadYaw, _stopReady;
@@ -143,7 +144,7 @@ namespace Kinesis.Gameplay
                 (Id==SkillId.VAL_REVEAL || Id==SkillId.OW_REACQUIRE) ?
                 new TransferForm(spec.deterministicSeed,spec.durationSec) : null;
             _meter=_form==null?null:new TransferMeter();
-            _onTime = _visibleTime = _windowStart = _distance = _lastTravel = 0;
+            _onTime = _visibleTime = _projectileWindowStart = _windowStart = _distance = _lastTravel = 0;
             _stoppedAt = -10;
             _nextOcclusion = 2.2f;
             _trialOpen = _hidden = _waiting = _moving = _hadYaw = _stopReady = ChangedSettings = FocusLostInterrupted = false;
@@ -778,20 +779,15 @@ namespace Kinesis.Gameplay
                 cam.transform.forward,
                 projSpeed,
                 gravity,
-                leadErrorDeg,
+                ElapsedSec, leadErrorDeg, predictedRadiusDeg,
                 _arena.HitMat,
-                (p, hit, isHead, hitBot, errDeg) =>
+                (p, hit, isHead, hitBot) =>
                 {
                     _projectiles.Remove(p);
                     if (p != null) _projectilePool.Push(p);
                     if (!IsRunning) return;
 
-                    _totalShots++;
-                    if (hit)
-                    {
-                        _totalHits++;
-                    }
-                    _analyzer.RecordProjectileShot(ElapsedSec, hit, errDeg, predictedRadiusDeg);
+                    RecordProjectileResult(p, hit);
 
                     if (hit && hitBot != null)
                     {
@@ -818,13 +814,26 @@ namespace Kinesis.Gameplay
                 pooled: true);
         }
 
+        private void RecordProjectileResult(ProjectileShot p, bool hit)
+        {
+            _totalShots++;
+            if (hit) _totalHits++;
+            _analyzer.RecordProjectileShot(p.FiredAt, hit, p.LeadErrorDeg, p.PredictedRadiusDeg);
+        }
+
         private void ApplyOnlineDifficultyStep(SkillMetadata meta)
         {
             float seconds = ElapsedSec - _windowStart;
             if (seconds < 12) return;
-            KinematicSummary recentSlice = _analyzer.AnalyzeSince(_windowStart);
+            // Finish only the resolved prefix. Later hits wait for the oldest shot in flight.
+            bool projectile = Id == SkillId.OW_PROJECTILE_LEAD;
+            float until = _projectiles.Count > 0 ? _projectiles[0].FiredAt : ElapsedSec + 0.00001f;
+            KinematicSummary recentSlice = projectile
+                ? _analyzer.AnalyzeProjectileWindow(_projectileWindowStart, until)
+                : _analyzer.AnalyzeSince(_windowStart);
             if (!AdaptiveCoach.CanAdjust(Id,recentSlice,seconds)) return;
             _recoveryDifficulty?.Observe(_windowStart,ElapsedSec,CurrentDiffVec);
+            if (projectile) _projectileWindowStart = until;
             _windowStart = ElapsedSec + 0.00001f;
             float winSuccess = AdaptiveCoach.AdjustmentRate(Id,recentSlice,_profile.GetSkill(Id));
             DifficultyVector nextVec = AdaptiveCoach.ComputeMultidimensionalAdjustment(
@@ -1164,7 +1173,7 @@ namespace Kinesis.Gameplay
             int remainingResets = 0;
             for (int i = 0; i < _bots.Count; i++)
                 if (_bots[i] != null) remainingResets += _bots[i].UnbrokenRegenResets;
-            ClearBots();
+            ClearBots(countPending: completedFull && emitEvent);
             _arena.SetGate(false);
             _arena.SetPeekWallsVisible(false);
             _arena.SetHeadGlitchCover(false);
@@ -1222,7 +1231,7 @@ namespace Kinesis.Gameplay
             OnBlockFinished?.Invoke(result);
         }
 
-        private void ClearBots()
+        private void ClearBots(bool countPending = false)
         {
             for (int i = 0; i < _bots.Count; i++)
             {
@@ -1235,10 +1244,14 @@ namespace Kinesis.Gameplay
             {
                 if (_projectiles[i] != null)
                 {
+                    // No impact by the normal deadline = miss. Abort silently drops the shot.
+                    if (countPending) RecordProjectileResult(_projectiles[i], false);
                     _projectiles[i].ForceReleaseToPool();
                     _projectilePool.Push(_projectiles[i]);
                 }
             }
+            if (countPending && _projectiles.Count > 0)
+                CurrentAccuracyPreview = (float)_totalHits / Math.Max(1, _totalShots + _timedOut);
             _projectiles.Clear();
             HideAllTracers();
         }
